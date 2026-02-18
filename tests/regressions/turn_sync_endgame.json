@@ -1,0 +1,9 @@
+{
+  "description": "Regression: turn counter must match actionLog length at game end. Fixed by incrementing turn before setting gameOver on endgame (empty hand + empty bag).",
+  "test_type": "invariant_check",
+  "check": "state.turn === state.actionLog.length after every action",
+  "seed": 1,
+  "numPlayers": 2,
+  "replay": null,
+  "note": "This regression is verified by the judge's turn_sync check on every game. The original bug was that turn was not incremented when the game ended via empty hand + empty bag path."
+}

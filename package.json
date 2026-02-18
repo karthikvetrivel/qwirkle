@@ -1,0 +1,43 @@
+{
+  "name": "qwirkle",
+  "version": "1.0.0",
+  "description": "Digital Qwirkle board game",
+  "main": "index.js",
+  "scripts": {
+    "dev": "cd frontend && npx vite",
+    "build": "cd frontend && npx vite build",
+    "server": "npx tsx backend/src/server.ts",
+    "fuzz:random": "npx tsx simulation/src/runner.ts random",
+    "fuzz:heuristic": "npx tsx simulation/src/runner.ts heuristic",
+    "fuzz:random:200": "npx tsx simulation/src/runner.ts random 200",
+    "fuzz:heuristic:200": "npx tsx simulation/src/runner.ts heuristic 200",
+    "fuzz:random:1000": "npx tsx simulation/src/runner.ts random 1000",
+    "fuzz:heuristic:500": "npx tsx simulation/src/runner.ts heuristic 500",
+    "replay": "npx tsx simulation/src/replay.ts",
+    "judge": "npx tsx simulation/src/judge.ts",
+    "judge:50": "npx tsx simulation/src/judge.ts 50",
+    "regressions": "npx tsx simulation/src/regression-runner.ts",
+    "test": "npx tsx simulation/src/regression-runner.ts",
+    "test:multiplayer": "npx tsx simulation/src/multiplayer-test.ts",
+    "test:multiplayer:3p": "npx tsx simulation/src/multiplayer-test.ts 3 5",
+    "test:multiplayer:4p": "npx tsx simulation/src/multiplayer-test.ts 4 3",
+    "test:all": "npx tsx simulation/src/runner.ts random 200 && npx tsx simulation/src/runner.ts heuristic 100 && npx tsx simulation/src/judge.ts 50 && npx tsx simulation/src/regression-runner.ts && npx tsx simulation/src/multiplayer-test.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@types/ws": "^8.18.1",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "ws": "^8.19.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.18",
+    "@types/express": "^5.0.1",
+    "@types/node": "^25.2.3",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}
