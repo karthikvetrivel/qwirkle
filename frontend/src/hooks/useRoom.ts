@@ -85,6 +85,7 @@ export function useRoom(roomCode: string | null) {
   roomCodeRef.current = roomCode;
 
   const handleServerMessage = useCallback((msg: any) => {
+    console.log('[useRoom] Received:', msg.type, msg);
     switch (msg.type) {
       case 'ROOM_SNAPSHOT':
       case 'ROOM_UPDATED':
@@ -131,9 +132,13 @@ export function useRoom(roomCode: string | null) {
       wsRef.current = null;
     }
 
+    // Use secure WebSocket (wss) if page loaded over https, otherwise ws
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    // Use the same host as the current page (works for both localhost and production)
     const host = window.location.host;
     const wsUrl = `${protocol}//${host}/ws/rooms/${roomCode.toUpperCase()}?playerId=${creds.playerId}&token=${creds.playerToken}`;
+
+    console.log('[useRoom] Connecting to:', wsUrl);
 
     setConnectionStatus(reconnectAttemptRef.current > 0 ? 'reconnecting' : 'connecting');
     const ws = new WebSocket(wsUrl);

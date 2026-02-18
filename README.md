@@ -1,6 +1,15 @@
 # Qwirkle - Digital Board Game
 
-A fully playable digital version of **Qwirkle** with hotseat local multiplayer (2-4 players), built with React + TypeScript frontend and a shared TypeScript game engine. Includes a comprehensive deterministic testing infrastructure with random fuzzing, heuristic agents, and a rules judge.
+A fully playable digital version of **Qwirkle** with **online multiplayer via room codes** (2-4 players) and local hotseat mode. Built with React + TypeScript frontend, WebSocket real-time sync, and a shared TypeScript game engine. Includes comprehensive testing with random fuzzing, heuristic agents, multiplayer integration tests, and a rules judge.
+
+## 🎮 Features
+
+- **Online Multiplayer**: Create/join rooms with shareable codes, real-time gameplay, no login required
+- **Local Hotseat Mode**: Pass-and-play on one device
+- **Server-Authoritative**: All game logic runs server-side to prevent cheating
+- **Reconnect Support**: Players automatically rejoin if they refresh or disconnect
+- **Deterministic Replay**: Every game is reproducible from seed + action log
+- **Dark Theme UI**: Polished interface with pan/zoom board
 
 ## Rules Assumptions & Digital Implementation Decisions
 
@@ -38,7 +47,7 @@ qwirkle/
 └── package.json
 ```
 
-## How to Run
+## Quick Start
 
 ### Prerequisites
 - Node.js 20+
@@ -50,22 +59,40 @@ npm install
 cd frontend && npm install && cd ..
 ```
 
-### Run the Web App (Development)
+### Run Multiplayer Mode (Recommended)
+```bash
+# 1. Build the frontend
+npm run build
+
+# 2. Start the server
+npm run server
+```
+Opens at http://localhost:3001. Features:
+- **Online multiplayer** via room codes
+- **WebSocket real-time sync**
+- **Server-authoritative** game logic
+- **Auto-reconnect** on disconnect
+
+**Usage:**
+1. Click "Create Room" → share room code with friends
+2. Others click "Join Room" → enter code
+3. All players click "Ready" → host starts game
+4. Play turns in real-time!
+
+### Run Local Hotseat Mode (Development)
 ```bash
 npm run dev
 ```
-Opens at http://localhost:5173. The game runs entirely client-side for hotseat play.
-
-### Run the Backend API (Optional)
-```bash
-npm run server
-```
-Runs on http://localhost:3001. Provides REST API for programmatic game control.
+Opens at http://localhost:5173/local.
+- No server needed
+- Pass device between players
+- Pure client-side gameplay
 
 ### Build for Production
 ```bash
 npm run build
 ```
+Outputs to `dist/` for static hosting.
 
 ## How to Run Tests & Simulations
 
@@ -91,6 +118,9 @@ Runs: 200 random games + 100 heuristic games + 50 judge-checked games + all regr
 | `npm run judge -- 50` | Run rules judge on N games |
 | `npm run regressions` | Run all regression tests |
 | `npm run replay -- <file.json>` | Replay a saved game and verify |
+| `npm run test:multiplayer` | Multiplayer integration tests (2p) |
+| `npm run test:multiplayer:3p` | Multiplayer tests (3 players) |
+| `npm run test:multiplayer:4p` | Multiplayer tests (4 players) |
 
 ### Runner Arguments
 ```bash
@@ -104,6 +134,52 @@ Every game can be replayed from its seed and action log:
 # In the web UI, click "Replay" to download a replay JSON
 npx tsx simulation/src/replay.ts path/to/replay.json
 ```
+
+## Multiplayer Architecture
+
+### Room System
+- **Room Codes**: 5-character codes (e.g., "ABCDE") from safe alphabet (no confusing chars)
+- **No Logins**: Players identified by UUID + secret token stored in localStorage
+- **Auto-Reconnect**: Tokens allow rejoining after disconnect/refresh
+- **TTL**: Rooms expire after 2 hours of inactivity
+
+### Network Protocol
+
+**REST Endpoints:**
+- `POST /api/rooms` - Create room (returns code, player credentials)
+- `POST /api/rooms/:code/join` - Join room (returns credentials)
+- `GET /api/rooms/:code/snapshot` - Get current state (auth required)
+
+**WebSocket Events (Client → Server):**
+- `SET_READY` - Toggle ready status
+- `START_GAME` - Host starts game
+- `PROPOSE_ACTION` - Submit play/trade action
+- `KICK_PLAYER` - Host kicks player
+- `LEAVE_ROOM` - Disconnect
+
+**WebSocket Events (Server → Client):**
+- `ROOM_SNAPSHOT` - Initial state on connect
+- `ROOM_UPDATED` - Room state changed (player joined/ready/etc)
+- `GAME_STARTED` - Game began, includes initial game state
+- `ACTION_APPLIED` - Move executed, new game state
+- `ACTION_REJECTED` - Invalid move (with reason)
+- `KICKED` - You were removed from room
+- `ERROR` - General error message
+
+### Server-Authoritative Design
+- **All validation on server**: Clients propose actions, server validates + applies
+- **Prevents cheating**: Server is source of truth for game state
+- **State broadcast**: After each action, server sends updated state to all clients
+- **Hand privacy**: Each player only receives their own hand in snapshots
+- **Turn enforcement**: Server rejects actions from non-current player
+
+### Multiplayer Integration Tests
+The `simulation/src/multiplayer-test.ts` runs automated tests:
+- ✅ Invalid token rejection
+- ✅ Turn enforcement (wrong player can't act)
+- ✅ Reconnect preserves player state
+- ✅ Full 2/3/4-player games with bot clients
+- ✅ Duplicate name rejection
 
 ## Invariants Enforced
 
@@ -132,6 +208,9 @@ The engine checks these after every action:
 | Judge state checks (random) | 1,100 | 0 violations |
 | Judge state checks (heuristic) | 537 | 0 violations |
 | Regression tests | 1 | All passing |
+| **Multiplayer integration (2p)** | **5 tests** | **All passing** |
+| **Multiplayer integration (3p)** | **5 tests** | **All passing** |
+| **Multiplayer integration (4p)** | **5 tests** | **All passing** |
 
 ### Bugs Found & Fixed
 

@@ -40,8 +40,8 @@ app.post('/api/rooms/:code/join', (req, res) => {
     const result = roomManager.joinRoom(code, name);
     const snapshot = roomManager.getSnapshot(code, result.playerId);
 
-    // Broadcast update to existing room members
-    broadcastRoomUpdate(code);
+    // Broadcast update to existing room members (delayed to let new client connect)
+    setTimeout(() => broadcastRoomUpdate(code), 500);
 
     res.json({
       roomCode: code,
@@ -132,7 +132,7 @@ wss.on('connection', (ws: WebSocket, roomCode: string, playerId: string) => {
     // player may have been removed
   }
 
-  // Broadcast connection update
+  // Broadcast connection update to all OTHER clients (not to self, they just got snapshot)
   broadcastRoomUpdate(roomCode);
 
   ws.on('message', (data) => {

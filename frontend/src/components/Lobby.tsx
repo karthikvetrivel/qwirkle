@@ -20,6 +20,9 @@ export function Lobby({
   const allReady = room.players.every(p => p.ready);
   const canStart = isHost && room.players.length >= 2 && allReady;
 
+  // Debug: log room changes
+  console.log('[Lobby] Render:', room.players.map(p => `${p.name}(${p.ready ? 'ready' : 'not ready'})`).join(', '));
+
   const shareUrl = `${window.location.origin}/room/${room.code}`;
 
   const handleCopy = (text: string) => {
