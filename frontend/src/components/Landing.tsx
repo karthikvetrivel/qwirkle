@@ -84,13 +84,15 @@ export function Landing() {
       alignItems: 'center',
       justifyContent: 'center',
       minHeight: '100vh',
-      padding: 24,
+      minHeight: '100dvh',
+      padding: '16px',
       background: 'var(--bg)',
+      overflow: 'auto',
     }}>
-      <div style={{ textAlign: 'center', marginBottom: 48 }}>
+      <div style={{ textAlign: 'center', marginBottom: '32px' }}>
         <h1 style={{
           fontFamily: 'var(--font-serif)',
-          fontSize: 48,
+          fontSize: 'clamp(32px, 8vw, 48px)',
           fontWeight: 700,
           color: 'var(--text-primary)',
           letterSpacing: '-0.02em',
@@ -98,12 +100,12 @@ export function Landing() {
         }}>
           Qwirkle
         </h1>
-        <p style={{ fontSize: 16, color: 'var(--text-secondary)' }}>
+        <p style={{ fontSize: 'clamp(14px, 4vw, 16px)', color: 'var(--text-secondary)' }}>
           Match colors and shapes to score points.
         </p>
       </div>
 
-      <div style={{ width: 360 }}>
+      <div style={{ width: '100%', maxWidth: 360, padding: '0 8px' }}>
         {mode === 'menu' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <button onClick={() => setMode('create')} style={primaryBtn()}>

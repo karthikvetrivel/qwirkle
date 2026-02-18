@@ -29,10 +29,19 @@ body {
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
 }
 
 #root {
   height: 100vh;
+  height: 100dvh; /* Dynamic viewport height for mobile */
+}
+
+/* Mobile viewport fix */
+@supports (-webkit-touch-callout: none) {
+  #root {
+    height: -webkit-fill-available;
+  }
 }
 
 ::-webkit-scrollbar {

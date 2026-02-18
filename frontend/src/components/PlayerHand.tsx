@@ -17,17 +17,20 @@ export function PlayerHand({
   pendingTileIds,
 }: PlayerHandProps) {
   return (
-    <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
+    <div style={{ display: 'flex', gap: 6, justifyContent: 'center', flexWrap: 'wrap' }}>
       {hand.map(tile => {
         const isPending = pendingTileIds.has(tile.id);
         const isSelected = selectedTile?.id === tile.id;
         const isTradeSelected = selectedForTrade.has(tile.id);
 
+        // Responsive tile size: smaller on mobile
+        const tileSize = window.innerWidth < 480 ? 44 : window.innerWidth < 768 ? 48 : 56;
+
         return (
           <TileView
             key={tile.id}
             tile={tile}
-            size={56}
+            size={tileSize}
             selected={isSelected}
             dimmed={isPending}
             tradeSelected={isTradeSelected}

@@ -13,7 +13,14 @@ interface BoardProps {
   selectedTile: TileInstance | null;
 }
 
-const CELL_SIZE = 64;
+// Responsive cell size
+const getCellSize = () => {
+  if (typeof window === 'undefined') return 64;
+  if (window.innerWidth < 480) return 48;
+  if (window.innerWidth < 768) return 56;
+  return 64;
+};
+
 const CELL_GAP = 2;
 const PADDING = 2;
 
@@ -22,6 +29,7 @@ export function Board({ board, pendingPlacements, validPositions, onCellClick, o
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
   const dragStart = useRef({ x: 0, y: 0, ox: 0, oy: 0 });
+  const CELL_SIZE = getCellSize();
 
   const bounds = useMemo(() => {
     const allPositions: Position[] = [
@@ -84,6 +92,29 @@ export function Board({ board, pendingPlacements, validPositions, onCellClick, o
 
   const handleMouseUp = () => setDragging(false);
 
+  // Touch support for mobile
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length === 2) {
+      // Two-finger pan
+      e.preventDefault();
+      setDragging(true);
+      const touch = e.touches[0];
+      dragStart.current = { x: touch.clientX, y: touch.clientY, ox: offset.x, oy: offset.y };
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (dragging && e.touches.length === 2) {
+      const touch = e.touches[0];
+      setOffset({
+        x: dragStart.current.ox + (touch.clientX - dragStart.current.x),
+        y: dragStart.current.oy + (touch.clientY - dragStart.current.y),
+      });
+    }
+  };
+
+  const handleTouchEnd = () => setDragging(false);
+
   const rows = [];
   for (let r = bounds.minRow; r <= bounds.maxRow; r++) {
     const cells = [];
@@ -136,6 +167,9 @@ export function Board({ board, pendingPlacements, validPositions, onCellClick, o
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
       onMouseLeave={handleMouseUp}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
       onContextMenu={e => e.preventDefault()}
       style={{
         flex: 1,
@@ -144,6 +178,7 @@ export function Board({ board, pendingPlacements, validPositions, onCellClick, o
         position: 'relative',
         cursor: dragging ? 'grabbing' : 'default',
         userSelect: 'none',
+        touchAction: 'none',
       }}
     >
       <div style={{

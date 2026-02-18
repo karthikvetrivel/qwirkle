@@ -38,12 +38,14 @@ export function Lobby({
       alignItems: 'center',
       justifyContent: 'center',
       minHeight: '100vh',
-      padding: 24,
+      minHeight: '100dvh',
+      padding: '16px',
       background: 'var(--bg)',
+      overflow: 'auto',
     }}>
       <h1 style={{
         fontFamily: 'var(--font-serif)',
-        fontSize: 28,
+        fontSize: 'clamp(22px, 6vw, 28px)',
         fontWeight: 700,
         color: 'var(--text-primary)',
         marginBottom: 8,
@@ -60,7 +62,7 @@ export function Lobby({
       }}>
         <span style={{
           fontFamily: 'monospace',
-          fontSize: 36,
+          fontSize: 'clamp(24px, 8vw, 36px)',
           fontWeight: 700,
           letterSpacing: '0.15em',
           color: 'var(--text-primary)',
@@ -86,8 +88,10 @@ export function Lobby({
 
       {/* Player List */}
       <div style={{
-        width: 360,
+        width: '100%',
+        maxWidth: 360,
         marginBottom: 32,
+        padding: '0 8px',
       }}>
         <div style={{
           fontSize: 11,
@@ -187,7 +191,7 @@ export function Lobby({
       </div>
 
       {/* Actions */}
-      <div style={{ display: 'flex', gap: 10, width: 360 }}>
+      <div style={{ display: 'flex', gap: 10, width: '100%', maxWidth: 360, padding: '0 8px' }}>
         {me && (
           <button
             onClick={() => onSetReady(!me.ready)}

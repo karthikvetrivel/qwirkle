@@ -9,6 +9,7 @@ import { PlayerHand } from './PlayerHand.tsx';
 import { GameControls } from './GameControls.tsx';
 import { TurnHistory } from './TurnHistory.tsx';
 import { GameOver } from './GameOver.tsx';
+import './MultiplayerGame.css';
 
 interface MultiplayerGameProps {
   game: ClientGameState;
@@ -212,46 +213,18 @@ export function MultiplayerGame({
   const playerNames = players.map(p => p.name);
 
   return (
-    <div style={{
-      height: '100vh',
-      display: 'flex',
-      flexDirection: 'column',
-      background: 'var(--bg)',
-      overflow: 'hidden',
-    }}>
+    <div className="game-container">
       {/* Header */}
-      <header style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        padding: '10px 24px',
-        borderBottom: '1px solid var(--border)',
-        flexShrink: 0,
-      }}>
-        <h1 style={{
-          fontFamily: 'var(--font-serif)',
-          fontSize: 22,
-          fontWeight: 700,
-          color: 'var(--text-primary)',
-          letterSpacing: '-0.01em',
-        }}>
-          Qwirkle
-        </h1>
-        <div style={{
-          display: 'flex',
-          gap: 20,
-          alignItems: 'center',
-          fontSize: 13,
-          color: 'var(--text-tertiary)',
-          fontVariantNumeric: 'tabular-nums',
-        }}>
+      <header className="game-header">
+        <h1>Qwirkle</h1>
+        <div className="game-header-info">
           <span>{game.bagSize} in bag</span>
           <span>Turn {game.turn}</span>
         </div>
       </header>
 
       {/* Middle: Board + Sidebar */}
-      <div style={{ flex: 1, display: 'flex', overflow: 'hidden', minHeight: 0 }}>
+      <div className="game-middle">
         <Board
           board={boardMap}
           pendingPlacements={pendingPlacements}
@@ -262,16 +235,7 @@ export function MultiplayerGame({
         />
 
         {/* Sidebar: scores + history */}
-        <aside style={{
-          width: 260,
-          borderLeft: '1px solid var(--border)',
-          padding: '16px 20px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 16,
-          overflowY: 'auto',
-          flexShrink: 0,
-        }}>
+        <aside className="game-sidebar">
           <div>
             <h3 style={{
               fontSize: 11,
@@ -286,7 +250,7 @@ export function MultiplayerGame({
             {game.players.map((p, i) => {
               const rp = players.find(rp => rp.seatIndex === i);
               return (
-                <div key={i} style={{
+                <div key={i} className="player-score" style={{
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
@@ -294,7 +258,7 @@ export function MultiplayerGame({
                   borderBottom: '1px solid var(--border-light)',
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <span style={{
+                    <span className="player-score-name" style={{
                       fontFamily: 'var(--font-serif)',
                       fontWeight: 700,
                       fontSize: 15,
@@ -346,7 +310,7 @@ export function MultiplayerGame({
                     }}>
                       {p.handSize} tiles
                     </span>
-                    <span style={{
+                    <span className="player-score-value" style={{
                       fontSize: 22,
                       fontWeight: 700,
                       fontFamily: 'var(--font-serif)',
@@ -362,28 +326,20 @@ export function MultiplayerGame({
               );
             })}
           </div>
-          <TurnHistory log={game.actionLog.map(e => ({
-            ...e,
-            details: e.details,
-            player: e.player,
-          }))} playerNames={playerNames} />
+          <div className="game-history">
+            <TurnHistory log={game.actionLog.map(e => ({
+              ...e,
+              details: e.details,
+              player: e.player,
+            }))} playerNames={playerNames} />
+          </div>
         </aside>
       </div>
 
       {/* Bottom: hand + controls */}
-      <div style={{
-        borderTop: '1px solid var(--border)',
-        background: 'var(--surface)',
-        padding: '16px 24px 20px',
-        flexShrink: 0,
-      }}>
+      <div className="game-bottom">
         {/* Feedback */}
-        <div style={{
-          height: 20,
-          marginBottom: 10,
-          textAlign: 'center',
-          fontSize: 14,
-        }}>
+        <div className="game-feedback">
           {displayError && (
             <span style={{ color: 'var(--error)' }}>{displayError}</span>
           )}
@@ -405,7 +361,7 @@ export function MultiplayerGame({
         </div>
 
         {/* Hand */}
-        <div style={{ marginBottom: 14, opacity: isMyTurn ? 1 : 0.5 }}>
+        <div className="game-hand" style={{ opacity: isMyTurn ? 1 : 0.5 }}>
           <PlayerHand
             hand={myHand}
             selectedTile={isMyTurn ? selectedTile : null}
@@ -421,7 +377,7 @@ export function MultiplayerGame({
         </div>
 
         {/* Controls */}
-        <div style={{ display: 'flex', justifyContent: 'center' }}>
+        <div className="game-controls">
           {isMyTurn ? (
             <GameControls
               canCommit={canCommit}

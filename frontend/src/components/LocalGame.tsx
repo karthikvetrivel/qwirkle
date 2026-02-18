@@ -6,6 +6,7 @@ import { GameControls } from './GameControls.tsx';
 import { TurnHistory } from './TurnHistory.tsx';
 import { GameSetup } from './GameSetup.tsx';
 import { GameOver } from './GameOver.tsx';
+import './MultiplayerGame.css';
 
 export function LocalGame() {
   const game = useGame();
@@ -42,46 +43,18 @@ export function LocalGame() {
   }));
 
   return (
-    <div style={{
-      height: '100vh',
-      display: 'flex',
-      flexDirection: 'column',
-      background: 'var(--bg)',
-      overflow: 'hidden',
-    }}>
+    <div className="game-container">
       {/* Header */}
-      <header style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        padding: '10px 24px',
-        borderBottom: '1px solid var(--border)',
-        flexShrink: 0,
-      }}>
-        <h1 style={{
-          fontFamily: 'var(--font-serif)',
-          fontSize: 22,
-          fontWeight: 700,
-          color: 'var(--text-primary)',
-          letterSpacing: '-0.01em',
-        }}>
-          Qwirkle
-        </h1>
-        <div style={{
-          display: 'flex',
-          gap: 20,
-          alignItems: 'center',
-          fontSize: 13,
-          color: 'var(--text-tertiary)',
-          fontVariantNumeric: 'tabular-nums',
-        }}>
+      <header className="game-header">
+        <h1>Qwirkle</h1>
+        <div className="game-header-info">
           <span>{state.bag.length} in bag</span>
           <span>Turn {state.turn}</span>
         </div>
       </header>
 
       {/* Middle: Board + Sidebar */}
-      <div style={{ flex: 1, display: 'flex', overflow: 'hidden', minHeight: 0 }}>
+      <div className="game-middle">
         {/* Board */}
         <Board
           board={state.board}
@@ -93,16 +66,7 @@ export function LocalGame() {
         />
 
         {/* Sidebar: scores + history */}
-        <aside style={{
-          width: 260,
-          borderLeft: '1px solid var(--border)',
-          padding: '16px 20px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 16,
-          overflowY: 'auto',
-          flexShrink: 0,
-        }}>
+        <aside className="game-sidebar">
           <div>
             <h3 style={{
               fontSize: 11,
@@ -124,24 +88,16 @@ export function LocalGame() {
               />
             ))}
           </div>
-          <TurnHistory log={actionLog} />
+          <div className="game-history">
+            <TurnHistory log={actionLog} />
+          </div>
         </aside>
       </div>
 
       {/* Bottom: current player hand + controls + feedback */}
-      <div style={{
-        borderTop: '1px solid var(--border)',
-        background: 'var(--surface)',
-        padding: '16px 24px 20px',
-        flexShrink: 0,
-      }}>
+      <div className="game-bottom">
         {/* Feedback line */}
-        <div style={{
-          height: 20,
-          marginBottom: 10,
-          textAlign: 'center',
-          fontSize: 14,
-        }}>
+        <div className="game-feedback">
           {game.validationError && (
             <span style={{ color: 'var(--error)' }}>
               {game.validationError}
@@ -161,7 +117,7 @@ export function LocalGame() {
         </div>
 
         {/* Tiles */}
-        <div style={{ marginBottom: 14 }}>
+        <div className="game-hand">
           <PlayerHand
             hand={currentPlayer.hand}
             selectedTile={game.selectedTile}
@@ -174,7 +130,7 @@ export function LocalGame() {
         </div>
 
         {/* Controls */}
-        <div style={{ display: 'flex', justifyContent: 'center' }}>
+        <div className="game-controls">
           <GameControls
             canCommit={game.canCommit()}
             hasPending={game.pendingPlacements.length > 0}
